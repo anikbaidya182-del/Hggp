@@ -1,0 +1,218 @@
+{
+  "entities": {
+    "Order": {
+      "title": "Order",
+      "description": "A customer order for a mobile app or website with bKash payment TrxID and admin approval status.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated customer Firebase UID."
+        },
+        "customerEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Customer Gmail address from Google Sign-In."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Optional customer display name."
+        },
+        "projectType": {
+          "type": "string",
+          "enum": ["ANDROID_APP", "WEBSITE", "BOTH"],
+          "description": "Requested product category."
+        },
+        "appName": {
+          "type": "string",
+          "description": "Requested app or website name."
+        },
+        "features": {
+          "type": "string",
+          "description": "Requested features and project specifications."
+        },
+        "amount": {
+          "type": "integer",
+          "description": "Order payment amount in BDT."
+        },
+        "trxId": {
+          "type": "string",
+          "description": "bKash transaction ID submitted by the customer."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "APPROVED", "REJECTED"],
+          "description": "Current approval state managed by admin."
+        },
+        "adminNote": {
+          "type": "string",
+          "description": "Optional status note or feedback from the admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "customerEmail",
+        "projectType",
+        "appName",
+        "features",
+        "amount",
+        "trxId",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PaymentSettings": {
+      "title": "PaymentSettings",
+      "description": "Admin-configured bKash payment number and Send Money instructions.",
+      "type": "object",
+      "properties": {
+        "bkashNumber": {
+          "type": "string",
+          "description": "bKash wallet phone number for receiving Send Money."
+        },
+        "accountType": {
+          "type": "string",
+          "enum": ["PERSONAL", "MERCHANT", "AGENT"],
+          "description": "bKash account category."
+        },
+        "instructions": {
+          "type": "string",
+          "description": "Optional payment instructions displayed to customers."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Admin UID who last updated payment settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["bkashNumber", "accountType", "updatedBy", "updatedAt"]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Admin-controlled order availability, announcement banner, and support contact.",
+      "type": "object",
+      "properties": {
+        "ordersOpen": {
+          "type": "boolean",
+          "description": "Whether new customer orders are currently accepted."
+        },
+        "announcement": {
+          "type": "string",
+          "description": "Optional live banner message displayed to customers."
+        },
+        "supportContact": {
+          "type": "string",
+          "description": "Optional support phone, WhatsApp, or email."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Admin UID who last updated site controls."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["ordersOpen", "updatedBy", "updatedAt"]
+    },
+    "ServicePackage": {
+      "title": "ServicePackage",
+      "description": "Admin-managed app or website package template selectable by customers.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Package display title."
+        },
+        "projectType": {
+          "type": "string",
+          "enum": ["ANDROID_APP", "WEBSITE", "BOTH"],
+          "description": "Package category."
+        },
+        "description": {
+          "type": "string",
+          "description": "Included features description."
+        },
+        "price": {
+          "type": "integer",
+          "description": "Package price in BDT."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the package is visible to customers."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "Admin UID who created or updated the package."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when package was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when package was last updated."
+        }
+      },
+      "required": ["title", "projectType", "description", "price", "active", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "AdminEntry": {
+      "title": "AdminEntry",
+      "description": "Trusted admin allowlist document keyed by Firebase UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Admin Gmail address."
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "UID of the admin who granted access."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin entry was created."
+        }
+      },
+      "required": ["email", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders readable by owner and admins, writable by owner on create and admin on review."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PaymentSettings" },
+      "description": "Application settings: /settings/bkash (PaymentSettings) and /settings/site (SiteConfig)."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServicePackage" },
+      "description": "Service packages managed by admin; active packages are readable by signed-in customers."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminEntry" },
+      "description": "Trusted admin UID registry."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+<resources>
+    <string name="app_name">OrderDesk Admin</string>
+    <string name="app_subtitle_bn">অ্যাডমিন কন্ট্রোল প্যানেল</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_in_subtitle">আপনার অ্যাডমিন Gmail দিয়ে সাইন-ইন করে ওয়েবসাইটের অর্ডার ও সেটিংস কন্ট্রোল করুন</string>
+    <string name="nav_new_order">অর্ডার করুন</string>
+    <string name="nav_my_orders">আমার অর্ডার</string>
+    <string name="nav_admin_dashboard">ড্যাশবোর্ড</string>
+    <string name="nav_admin_settings">সেটিংস</string>
+    <string name="bkash_send_money_hint">Send Money করে নিচে TrxID দিন</string>
+    <string name="copy_success">কপি করা হয়েছে</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "OrderDesk Admin",
+  "description": "Dedicated Android Admin Panel APK for real-time order approval, website controls, bKash settings, and service packages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

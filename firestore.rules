@@ -1,0 +1,217 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+             request.auth.token.get('email_verified', false) == true &&
+             request.auth.token.get('email', '') == 'anikbaidy67@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+             (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidOrder(data) {
+      return data.userId is string && isValidId(data.userId) &&
+             data.customerEmail is string && data.customerEmail.size() >= 3 && data.customerEmail.size() <= 120 &&
+             (!('customerName' in data) || (data.customerName is string && data.customerName.size() <= 80)) &&
+             data.projectType in ['ANDROID_APP', 'WEBSITE', 'BOTH'] &&
+             data.appName is string && data.appName.size() >= 1 && data.appName.size() <= 100 &&
+             data.features is string && data.features.size() >= 1 && data.features.size() <= 2000 &&
+             data.amount is int && data.amount >= 1 && data.amount <= 10000000 &&
+             data.trxId is string && data.trxId.size() >= 4 && data.trxId.size() <= 60 &&
+             data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+             (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 500)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPaymentSettings(data) {
+      return data.bkashNumber is string && data.bkashNumber.size() >= 6 && data.bkashNumber.size() <= 25 &&
+             data.accountType in ['PERSONAL', 'MERCHANT', 'AGENT'] &&
+             (!('instructions' in data) || (data.instructions is string && data.instructions.size() <= 300)) &&
+             data.updatedBy is string && isValidId(data.updatedBy) &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSiteConfig(data) {
+      return data.ordersOpen is bool &&
+             (!('announcement' in data) || (data.announcement is string && data.announcement.size() <= 300)) &&
+             (!('supportContact' in data) || (data.supportContact is string && data.supportContact.size() <= 80)) &&
+             data.updatedBy is string && isValidId(data.updatedBy) &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidServicePackage(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.projectType in ['ANDROID_APP', 'WEBSITE', 'BOTH'] &&
+             data.description is string && data.description.size() >= 1 && data.description.size() <= 500 &&
+             data.price is int && data.price >= 1 && data.price <= 10000000 &&
+             data.active is bool &&
+             data.updatedBy is string && isValidId(data.updatedBy) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAdminEntry(data) {
+      return data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+             data.addedBy is string && isValidId(data.addedBy) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) &&
+                    (existing().userId == request.auth.uid || isAdmin());
+
+      allow list: if isSignedIn() &&
+                     (existing().userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'PENDING' &&
+                       !('adminNote' in incoming()) &&
+                       incoming().keys().hasAll([
+                         'userId', 'customerEmail', 'projectType', 'appName',
+                         'features', 'amount', 'trxId', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'customerEmail', 'customerName', 'projectType', 'appName',
+                         'features', 'amount', 'trxId', 'status', 'adminNote', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidOrder(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       isValidOrder(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().customerEmail == existing().customerEmail &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().keys().hasOnly([
+                         'userId', 'customerEmail', 'customerName', 'projectType', 'appName',
+                         'features', 'amount', 'trxId', 'status', 'adminNote', 'createdAt', 'updatedAt'
+                       ]) && (
+                         (isAdmin() &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt'])) ||
+                         (existing().userId == request.auth.uid &&
+                          existing().status == 'PENDING' &&
+                          incoming().status == 'PENDING' &&
+                          incoming().diff(existing()).affectedKeys().hasOnly([
+                            'projectType', 'appName', 'features', 'amount', 'trxId', 'updatedAt'
+                          ]))
+                       );
+
+      allow delete: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       ((existing().userId == request.auth.uid && existing().status == 'PENDING') || isAdmin());
+    }
+
+    match /settings/{settingId} {
+      allow get: if isSignedIn() && (settingId == 'bkash' || settingId == 'site');
+      allow list: if false;
+
+      allow create: if isSignedIn() && isAdmin() && (
+        (settingId == 'bkash' &&
+         incoming().updatedBy == request.auth.uid &&
+         incoming().keys().hasAll(['bkashNumber', 'accountType', 'updatedBy', 'updatedAt']) &&
+         incoming().keys().hasOnly(['bkashNumber', 'accountType', 'instructions', 'updatedBy', 'updatedAt']) &&
+         isValidPaymentSettings(incoming())) ||
+        (settingId == 'site' &&
+         incoming().updatedBy == request.auth.uid &&
+         incoming().keys().hasAll(['ordersOpen', 'updatedBy', 'updatedAt']) &&
+         incoming().keys().hasOnly(['ordersOpen', 'announcement', 'supportContact', 'updatedBy', 'updatedAt']) &&
+         isValidSiteConfig(incoming()))
+      );
+
+      allow update: if isSignedIn() && isAdmin() && (
+        (settingId == 'bkash' &&
+         incoming().updatedBy == request.auth.uid &&
+         incoming().keys().hasOnly(['bkashNumber', 'accountType', 'instructions', 'updatedBy', 'updatedAt']) &&
+         isValidPaymentSettings(incoming())) ||
+        (settingId == 'site' &&
+         incoming().updatedBy == request.auth.uid &&
+         incoming().keys().hasOnly(['ordersOpen', 'announcement', 'supportContact', 'updatedBy', 'updatedAt']) &&
+         isValidSiteConfig(incoming()))
+      );
+
+      allow delete: if false;
+    }
+
+    match /services/{serviceId} {
+      allow get: if isSignedIn() && isValidId(serviceId) &&
+                    (existing().active == true || isAdmin());
+
+      allow list: if isSignedIn() &&
+                     (existing().active == true || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(serviceId) &&
+                       isAdmin() &&
+                       incoming().updatedBy == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'title', 'projectType', 'description', 'price', 'active', 'updatedBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'projectType', 'description', 'price', 'active', 'updatedBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidServicePackage(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(serviceId) &&
+                       isAdmin() &&
+                       incoming().updatedBy == request.auth.uid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().keys().hasOnly([
+                         'title', 'projectType', 'description', 'price', 'active', 'updatedBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidServicePackage(incoming());
+
+      allow delete: if isSignedIn() && isValidId(serviceId) && isAdmin();
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) &&
+                    (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(adminUid) &&
+                       isAdmin() &&
+                       incoming().addedBy == request.auth.uid &&
+                       incoming().keys().hasAll(['email', 'addedBy', 'createdAt']) &&
+                       incoming().keys().hasOnly(['email', 'addedBy', 'createdAt']) &&
+                       isValidAdminEntry(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(adminUid) &&
+                       isAdmin() &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().keys().hasOnly(['email', 'addedBy', 'createdAt']) &&
+                       isValidAdminEntry(incoming());
+
+      allow delete: if isSignedIn() && isValidId(adminUid) && isAdmin();
+    }
+  }
+}

@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrderDesk — অ্যাপস ও ওয়েবসাইট অর্ডার পোর্টাল</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --surface: #ffffff;
+      --surface-muted: #f8faf9;
+      --border: #dfe7e2;
+      --text: #10211b;
+      --text-muted: #556b62;
+      --primary: #0f6e54;
+      --primary-dark: #094e3b;
+      --primary-soft: #e6f4ef;
+      --bkash: #e2136e;
+      --bkash-soft: #fdf0f6;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --radius: 16px;
+      --shadow: 0 8px 28px rgba(16, 33, 27, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #094e3b 0%, #0f6e54 100%);
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 18px rgba(9, 78, 59, 0.18);
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px 10px 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .user-email {
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .btn-ghost {
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .container {
+      max-width: 1040px;
+      margin: 24px auto 56px;
+      padding: 0 16px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Auth Gate */
+    .auth-card {
+      max-width: 480px;
+      margin: 48px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px 28px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .auth-pill {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .auth-card h2 {
+      margin: 0 0 10px;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .auth-card p {
+      margin: 0 0 22px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .feature-list {
+      text-align: left;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .feature-list div + div { margin-top: 8px; }
+
+    .btn-google {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-google:hover { background: var(--primary-dark); }
+    .btn-google:active { transform: scale(0.99); }
+    .btn-google:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary-link {
+      margin-top: 10px;
+      background: transparent;
+      border: 0;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Banners */
+    .banner {
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 14px;
+    }
+
+    .banner-info {
+      background: var(--primary-soft);
+      border: 1px solid #bce2d4;
+      color: #0b4d3b;
+    }
+
+    .banner-closed {
+      background: var(--red-soft);
+      border: 1px solid #fecaca;
+      color: var(--red);
+      font-weight: 600;
+    }
+
+    .support-pill {
+      font-size: 12px;
+      font-weight: 700;
+      background: #fff;
+      color: var(--primary-dark);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #cde8dd;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: inline-flex;
+      background: #e5ece8;
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary-dark);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Main Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card + .card { margin-top: 16px; }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .card-sub {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Packages */
+    .pkg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .pkg-card {
+      text-align: left;
+      background: var(--surface-muted);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .pkg-card:hover { border-color: var(--primary); background: #f2fbf7; }
+    .pkg-card.selected { border-color: var(--primary); background: var(--primary-soft); }
+
+    .pkg-type {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #d7efe6;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .pkg-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .pkg-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .pkg-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font: inherit;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      border-color: var(--primary);
+    }
+
+    .field textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: 0;
+      background: var(--primary);
+      color: #fff;
+      padding: 13px 16px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* bKash Box */
+    .bkash-box {
+      background: var(--bkash-soft);
+      border: 1.5px solid #f9c6dd;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .bkash-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .bkash-tag {
+      background: var(--bkash);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .bkash-num {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 20px;
+      font-weight: 700;
+      color: #8b0c45;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-copy {
+      border: 1px solid #f4a4c8;
+      background: #fff;
+      color: var(--bkash);
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .bkash-note {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: #6b2144;
+    }
+
+    /* Order Cards */
+    .order-item {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .order-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .order-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .order-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge-pending { background: var(--amber-soft); color: var(--amber); }
+    .badge-approved { background: var(--green-soft); color: var(--green); }
+    .badge-rejected { background: var(--red-soft); color: var(--red); }
+
+    .order-features {
+      font-size: 13px;
+      color: var(--text);
+      margin: 8px 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .order-kv {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .mono { font-family: "JetBrains Mono", monospace; font-weight: 600; color: var(--text); }
+
+    .admin-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .order-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-sm {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-sm.danger {
+      border-color: #fecaca;
+      color: var(--red);
+      background: #fff5f5;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #10211b;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 60;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      max-width: calc(100vw - 32px);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16, 33, 27, 0.5);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .btn-outline {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">OD</div>
+        <div>
+          <h1>OrderDesk</h1>
+          <p>অ্যাপস ও ওয়েবসাইট অর্ডার পোর্টাল</p>
+        </div>
+      </div>
+      <div id="userChip" class="user-chip hidden">
+        <span id="userEmail" class="user-email"></span>
+        <button id="logoutBtn" class="btn-ghost" type="button">লগআউট</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Customer Sign-In View -->
+    <section id="authSection" class="auth-card">
+      <div class="auth-pill">গ্রাহক অর্ডার পোর্টাল</div>
+      <h2>আপনার অ্যাপ বা ওয়েবসাইট অর্ডার করুন</h2>
+      <p>এক ক্লিকে Google অ্যাকাউন্ট দিয়ে লগইন করে অর্ডার দিন এবং লাইভ স্ট্যাটাস দেখুন।</p>
+      <div class="feature-list">
+        <div>✓ প্যাকেজ সিলেক্ট করে দ্রুত অর্ডার ফর্ম পূরণ</div>
+        <div>✓ সরাসরি বিকাশ পেমেন্ট ও TrxID ভেরিফিকেশন</div>
+        <div>✓ অ্যাডমিন অনুমোদন করলে রিয়েল-টাইমে <b>Approved ✅</b> আপডেট</div>
+      </div>
+      <button id="googleLoginBtn" class="btn-google" type="button">
+        <span>Google দিয়ে লগইন করুন</span>
+      </button>
+      <button id="googleRedirectBtn" class="btn-secondary-link" type="button">
+        পপ-আপ না খুললে Redirect দিয়ে লগইন করুন
+      </button>
+      <p id="authError" style="color: var(--red); font-size: 13px; margin: 14px 0 0;"></p>
+    </section>
+
+    <!-- Customer Portal View -->
+    <section id="portalSection" class="hidden">
+      <div id="siteClosedBanner" class="banner banner-closed hidden"></div>
+      <div id="announcementBanner" class="banner banner-info hidden">
+        <span id="announcementText"></span>
+        <span id="supportBadge" class="support-pill hidden"></span>
+      </div>
+
+      <div class="tabs">
+        <button id="tabNewOrder" class="tab-btn active" type="button">নতুন অর্ডার</button>
+        <button id="tabMyOrders" class="tab-btn" type="button">আমার অর্ডার (<span id="orderCount">0</span>)</button>
+      </div>
+
+      <div id="newOrderView" class="grid">
+        <!-- Order Form -->
+        <div class="card">
+          <h2 class="card-title">প্রজেক্ট অর্ডার ফর্ম</h2>
+          <p class="card-sub">প্রথমে বিকাশে পেমেন্ট পাঠিয়ে নিচের ফর্মে তথ্য ও TrxID দিন।</p>
+
+          <div id="packagesWrap" class="hidden">
+            <label style="display:block; font-size:13px; font-weight:700; margin-bottom:8px;">
+              জনপ্রিয় প্যাকেজ (ক্লিক করলে অটো-ফিল হবে)
+            </label>
+            <div id="packagesGrid" class="pkg-grid"></div>
+          </div>
+
+          <form id="orderForm">
+            <div class="field">
+              <label>প্রজেক্টের ধরন</label>
+              <div class="seg-group" id="projectTypeGroup">
+                <button type="button" class="seg-btn active" data-type="ANDROID_APP">Android অ্যাপ</button>
+                <button type="button" class="seg-btn" data-type="WEBSITE">ওয়েবসাইট</button>
+                <button type="button" class="seg-btn" data-type="BOTH">অ্যাপ + ওয়েব</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="appNameInput">অ্যাপ / ওয়েবসাইটের নাম *</label>
+              <input id="appNameInput" type="text" maxlength="100" required placeholder="যেমন: আমার ই-কমার্স শপ" />
+            </div>
+
+            <div class="field">
+              <label for="featuresInput">কি কি ফিচার থাকবে? *</label>
+              <textarea id="featuresInput" maxlength="2000" required placeholder="লগইন, পেমেন্ট, অ্যাডমিন প্যানেল, নোটিফিকেশন ইত্যাদি বিস্তারিত লিখুন..."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="amountInput">পেমেন্টের পরিমাণ (টাকা) *</label>
+              <input id="amountInput" type="number" min="1" max="10000000" step="1" required placeholder="যেমন: 2500" />
+            </div>
+
+            <div class="field">
+              <label for="trxIdInput">বিকাশ TrxID *</label>
+              <input id="trxIdInput" type="text" minlength="4" maxlength="60" required placeholder="যেমন: BJK8X2M9Q1" />
+            </div>
+
+            <button id="submitOrderBtn" class="btn-primary" type="submit">অর্ডার সাবমিট করুন</button>
+          </form>
+        </div>
+
+        <!-- Live bKash & Order Summary Sidebar -->
+        <div>
+          <div class="card">
+            <h2 class="card-title">বিকাশ পেমেন্ট তথ্য</h2>
+            <p class="card-sub">অ্যাডমিন প্যানেল থেকে লাইভ আপডেটকৃত নম্বর</p>
+
+            <div class="bkash-box">
+              <div class="bkash-head">
+                <span class="bkash-tag" id="bkashTypeBadge">PERSONAL</span>
+                <button id="copyBkashBtn" class="btn-copy" type="button">নম্বর কপি করুন</button>
+              </div>
+              <div id="bkashNumberDisplay" class="bkash-num">লোড হচ্ছে...</div>
+              <p id="bkashInstructions" class="bkash-note">Send Money করে নিচের ফর্মে সঠিক TrxID দিন।</p>
+            </div>
+
+            <div style="font-size: 13px; color: var(--text-muted);">
+              অর্ডার সাবমিট করার পর আপনার <b>আমার অর্ডার</b> ট্যাবে লাইভ স্ট্যাটাস দেখতে পারবেন। পেন্ডিং থাকা অবস্থায় অর্ডারের তথ্য এডিট বা বাতিলও করতে পারবেন।
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="myOrdersView" class="hidden">
+        <div class="card">
+          <h2 class="card-title">আমার অর্ডারসমূহ</h2>
+          <p class="card-sub">অ্যাডমিন আপনার অর্ডার Approve করলে এখানে সাথে সাথে <b>Approved ✅</b> দেখাবে।</p>
+          <div id="ordersList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Pending Order Modal -->
+  <div id="editModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 style="margin:0 0 14px;">পেন্ডিং অর্ডার এডিট করুন</h3>
+      <form id="editOrderForm">
+        <input type="hidden" id="editOrderId" />
+        <div class="field">
+          <label for="editProjectType">প্রজেক্টের ধরন</label>
+          <select id="editProjectType">
+            <option value="ANDROID_APP">Android অ্যাপ</option>
+            <option value="WEBSITE">ওয়েবসাইট</option>
+            <option value="BOTH">অ্যাপ + ওয়েব</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="editAppName">অ্যাপ / ওয়েবসাইটের নাম</label>
+          <input id="editAppName" type="text" maxlength="100" required />
+        </div>
+        <div class="field">
+          <label for="editFeatures">ফিচারসমূহ</label>
+          <textarea id="editFeatures" maxlength="2000" required></textarea>
+        </div>
+        <div class="field">
+          <label for="editAmount">টাকা</label>
+          <input id="editAmount" type="number" min="1" max="10000000" step="1" required />
+        </div>
+        <div class="field">
+          <label for="editTrxId">বিকাশ TrxID</label>
+          <input id="editTrxId" type="text" minlength="4" maxlength="60" required />
+        </div>
+        <div class="modal-actions">
+          <button id="cancelEditBtn" class="btn-outline" type="button">বাতিল</button>
+          <button id="saveEditBtn" class="btn-primary" style="width:auto; padding:10px 18px;" type="submit">সেভ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      where,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Connected directly to the same Firebase project & named Firestore database as the OrderDesk Admin APK.
+    // Note: Add your Netlify/Vercel domain under Firebase Console -> Authentication -> Settings -> Authorized domains.
+    const firebaseConfig = {
+      apiKey: "AIzaSyD2tb7IIlcUILqYXXm_o2QOTLAJFYnQY4M",
+      authDomain: "gen-lang-client-0365166894.firebaseapp.com",
+      projectId: "gen-lang-client-0365166894",
+      storageBucket: "gen-lang-client-0365166894.firebasestorage.app",
+      messagingSenderId: "1006977394456",
+      appId: "1:1006977394456:android:23e2e98be4067bd212a06d"
+    };
+
+    const FIRESTORE_DATABASE_ID = "ai-studio-android-orderdes-582d4659-a5e8-4a08-9cbf-68e02b35a497";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app, FIRESTORE_DATABASE_ID);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+
+    // State
+    let currentUser = null;
+    let selectedProjectType = "ANDROID_APP";
+    let ordersOpen = true;
+    let currentBkashNumber = "";
+    let myOrders = [];
+    let activeUnsubs = [];
+    let selectedPackageId = null;
+
+    // Elements
+    const authSection = document.getElementById("authSection");
+    const portalSection = document.getElementById("portalSection");
+    const userChip = document.getElementById("userChip");
+    const userEmail = document.getElementById("userEmail");
+    const authError = document.getElementById("authError");
+    const googleLoginBtn = document.getElementById("googleLoginBtn");
+    const googleRedirectBtn = document.getElementById("googleRedirectBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const tabNewOrder = document.getElementById("tabNewOrder");
+    const tabMyOrders = document.getElementById("tabMyOrders");
+    const newOrderView = document.getElementById("newOrderView");
+    const myOrdersView = document.getElementById("myOrdersView");
+    const orderCount = document.getElementById("orderCount");
+
+    const siteClosedBanner = document.getElementById("siteClosedBanner");
+    const announcementBanner = document.getElementById("announcementBanner");
+    const announcementText = document.getElementById("announcementText");
+    const supportBadge = document.getElementById("supportBadge");
+
+    const packagesWrap = document.getElementById("packagesWrap");
+    const packagesGrid = document.getElementById("packagesGrid");
+    const projectTypeGroup = document.getElementById("projectTypeGroup");
+    const orderForm = document.getElementById("orderForm");
+    const appNameInput = document.getElementById("appNameInput");
+    const featuresInput = document.getElementById("featuresInput");
+    const amountInput = document.getElementById("amountInput");
+    const trxIdInput = document.getElementById("trxIdInput");
+    const submitOrderBtn = document.getElementById("submitOrderBtn");
+
+    const bkashTypeBadge = document.getElementById("bkashTypeBadge");
+    const bkashNumberDisplay = document.getElementById("bkashNumberDisplay");
+    const bkashInstructions = document.getElementById("bkashInstructions");
+    const copyBkashBtn = document.getElementById("copyBkashBtn");
+    const ordersList = document.getElementById("ordersList");
+
+    const editModal = document.getElementById("editModal");
+    const editOrderForm = document.getElementById("editOrderForm");
+    const editOrderId = document.getElementById("editOrderId");
+    const editProjectType = document.getElementById("editProjectType");
+    const editAppName = document.getElementById("editAppName");
+    const editFeatures = document.getElementById("editFeatures");
+    const editAmount = document.getElementById("editAmount");
+    const editTrxId = document.getElementById("editTrxId");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const saveEditBtn = document.getElementById("saveEditBtn");
+    const toastEl = document.getElementById("toast");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function typeLabel(type) {
+      if (type === "ANDROID_APP") return "Android অ্যাপ";
+      if (type === "WEBSITE") return "ওয়েবসাইট";
+      if (type === "BOTH") return "অ্যাপ + ওয়েব";
+      return type;
+    }
+
+    function setProjectType(type) {
+      selectedProjectType = type;
+      projectTypeGroup.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.type === type);
+      });
+    }
+
+    projectTypeGroup.addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      setProjectType(btn.dataset.type);
+    });
+
+    function switchTab(tab) {
+      const isNew = tab === "new";
+      tabNewOrder.classList.toggle("active", isNew);
+      tabMyOrders.classList.toggle("active", !isNew);
+      newOrderView.classList.toggle("hidden", !isNew);
+      myOrdersView.classList.toggle("hidden", isNew);
+    }
+
+    tabNewOrder.addEventListener("click", () => switchTab("new"));
+    tabMyOrders.addEventListener("click", () => switchTab("orders"));
+
+    function clearListeners() {
+      activeUnsubs.forEach((unsub) => {
+        try { unsub(); } catch (_) {}
+      });
+      activeUnsubs = [];
+    }
+
+    function formatDate(ts) {
+      if (!ts || typeof ts.toDate !== "function") return "এখনই";
+      return ts.toDate().toLocaleString("bn-BD", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function renderOrders() {
+      orderCount.textContent = String(myOrders.length);
+      if (myOrders.length === 0) {
+        ordersList.innerHTML = `<div class="empty-state">আপনি এখনো কোনো অর্ডার দেননি। "নতুন অর্ডার" ট্যাব থেকে প্রথম অর্ডার করুন।</div>`;
+        return;
+      }
+
+      ordersList.innerHTML = myOrders.map((o) => {
+        const statusClass =
+          o.status === "APPROVED" ? "badge-approved" :
+          o.status === "REJECTED" ? "badge-rejected" : "badge-pending";
+        const statusText =
+          o.status === "APPROVED" ? "Approved ✅" :
+          o.status === "REJECTED" ? "Rejected ❌" : "Pending ⏳";
+
+        const noteHtml = o.adminNote
+          ? `<div class="admin-note"><b>অ্যাডমিন নোট:</b> ${escapeHtml(o.adminNote)}</div>`
+          : "";
+
+        const actionsHtml = o.status === "PENDING"
+          ? `<div class="order-actions">
+               <button class="btn-sm" type="button" data-action="edit" data-id="${escapeHtml(o.id)}">এডিট করুন</button>
+               <button class="btn-sm danger" type="button" data-action="cancel" data-id="${escapeHtml(o.id)}">অর্ডার বাতিল</button>
+             </div>`
+          : "";
+
+        return `
+          <article class="order-item">
+            <div class="order-top">
+              <div>
+                <h3 class="order-title">${escapeHtml(o.appName)}</h3>
+                <div class="order-meta">${escapeHtml(typeLabel(o.projectType))} • ${escapeHtml(formatDate(o.createdAt))}</div>
+              </div>
+              <span class="badge ${statusClass}">${statusText}</span>
+            </div>
+            <div class="order-features">${escapeHtml(o.features)}</div>
+            <div class="order-kv">
+              <span>টাকা: <b>৳${Number(o.amount).toLocaleString("en-IN")}</b></span>
+              <span>TrxID: <span class="mono">${escapeHtml(o.trxId)}</span></span>
+            </div>
+            ${noteHtml}
+            ${actionsHtml}
+          </article>
+        `;
+      }).join("");
+    }
+
+    ordersList.addEventListener("click", async (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const order = myOrders.find((item) => item.id === btn.dataset.id);
+      if (!order || order.status !== "PENDING") return;
+
+      if (btn.dataset.action === "edit") {
+        editOrderId.value = order.id;
+        editProjectType.value = order.projectType;
+        editAppName.value = order.appName;
+        editFeatures.value = order.features;
+        editAmount.value = String(order.amount);
+        editTrxId.value = order.trxId;
+        editModal.classList.remove("hidden");
+      } else if (btn.dataset.action === "cancel") {
+        if (!confirm("আপনি কি নিশ্চিতভাবে এই পেন্ডিং অর্ডারটি বাতিল করতে চান?")) return;
+        try {
+          await deleteDoc(doc(db, "orders", order.id));
+          showToast("অর্ডার বাতিল করা হয়েছে");
+        } catch (err) {
+          showToast("বাতিল করা যায়নি: " + (err.message || "ত্রুটি"));
+        }
+      }
+    });
+
+    cancelEditBtn.addEventListener("click", () => editModal.classList.add("hidden"));
+    editModal.addEventListener("click", (e) => {
+      if (e.target === editModal) editModal.classList.add("hidden");
+    });
+
+    editOrderForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = editOrderId.value;
+      const appName = editAppName.value.trim();
+      const features = editFeatures.value.trim();
+      const amount = Math.round(Number(editAmount.value));
+      const trxId = editTrxId.value.trim();
+
+      if (!appName || !features || !Number.isInteger(amount) || amount < 1 || trxId.length < 4) {
+        showToast("সঠিক তথ্য এবং কমপক্ষে ৪ অক্ষরের TrxID দিন");
+        return;
+      }
+
+      saveEditBtn.disabled = true;
+      try {
+        await updateDoc(doc(db, "orders", id), {
+          projectType: editProjectType.value,
+          appName,
+          features,
+          amount,
+          trxId,
+          updatedAt: serverTimestamp()
+        });
+        editModal.classList.add("hidden");
+        showToast("অর্ডার আপডেট হয়েছে");
+      } catch (err) {
+        showToast("আপডেট ব্যর্থ: " + (err.message || "ত্রুটি"));
+      } finally {
+        saveEditBtn.disabled = false;
+      }
+    });
+
+    function startListeners(user) {
+      clearListeners();
+
+      // 1. Live site status & announcement
+      const unsubSite = onSnapshot(doc(db, "settings", "site"), (snap) => {
+        const data = snap.exists() ? snap.data() : {};
+        ordersOpen = data.ordersOpen !== false;
+        const announcement = (data.announcement || "").trim();
+        const support = (data.supportContact || "").trim();
+
+        if (!ordersOpen) {
+          siteClosedBanner.textContent = "সাময়িকভাবে নতুন অর্ডার নেওয়া বন্ধ আছে। প্রয়োজন হলে সাপোর্টে যোগাযোগ করুন" + (support ? " (" + support + ")" : "।");
+          siteClosedBanner.classList.remove("hidden");
+          submitOrderBtn.disabled = true;
+        } else {
+          siteClosedBanner.classList.add("hidden");
+          submitOrderBtn.disabled = false;
+        }
+
+        if (announcement || support) {
+          announcementText.textContent = announcement || "যেকোনো সহায়তার জন্য সাপোর্টে যোগাযোগ করুন।";
+          if (support) {
+            supportBadge.textContent = "সাপোর্ট: " + support;
+            supportBadge.classList.remove("hidden");
+          } else {
+            supportBadge.classList.add("hidden");
+          }
+          announcementBanner.classList.remove("hidden");
+        } else {
+          announcementBanner.classList.add("hidden");
+        }
+      }, () => {
+        ordersOpen = true;
+        submitOrderBtn.disabled = false;
+      });
+
+      // 2. Live bKash payment settings
+      const unsubBkash = onSnapshot(doc(db, "settings", "bkash"), (snap) => {
+        if (!snap.exists()) {
+          currentBkashNumber = "";
+          bkashTypeBadge.textContent = "UNSET";
+          bkashNumberDisplay.textContent = "এখনো সেট করা হয়নি";
+          bkashInstructions.textContent = "অ্যাডমিন বিকাশ নম্বর সেট করলে এখানে দেখাবে।";
+          return;
+        }
+        const data = snap.data();
+        currentBkashNumber = data.bkashNumber || "";
+        bkashTypeBadge.textContent = data.accountType || "PERSONAL";
+        bkashNumberDisplay.textContent = currentBkashNumber || "সেট করা হয়নি";
+        bkashInstructions.textContent = (data.instructions || "").trim() || "Send Money করে নিচের ফর্মে সঠিক TrxID দিন।";
+      });
+
+      // 3. Live active service packages
+      const unsubServices = onSnapshot(
+        query(collection(db, "services"), where("active", "==", true)),
+        (snap) => {
+          const list = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (a.price || 0) - (b.price || 0));
+
+          if (list.length === 0) {
+            packagesWrap.classList.add("hidden");
+            packagesGrid.innerHTML = "";
+            return;
+          }
+
+          packagesWrap.classList.remove("hidden");
+          packagesGrid.innerHTML = list.map((pkg) => `
+            <button type="button" class="pkg-card ${selectedPackageId === pkg.id ? "selected" : ""}" data-pkg-id="${escapeHtml(pkg.id)}">
+              <span class="pkg-type">${escapeHtml(typeLabel(pkg.projectType))}</span>
+              <div class="pkg-name">${escapeHtml(pkg.title)}</div>
+              <div class="pkg-desc">${escapeHtml(pkg.description)}</div>
+              <div class="pkg-price">৳${Number(pkg.price).toLocaleString("en-IN")}</div>
+            </button>
+          `).join("");
+
+          packagesGrid.querySelectorAll(".pkg-card").forEach((cardBtn) => {
+            cardBtn.addEventListener("click", () => {
+              const pkg = list.find((p) => p.id === cardBtn.dataset.pkgId);
+              if (!pkg) return;
+              selectedPackageId = pkg.id;
+              setProjectType(pkg.projectType);
+              if (!appNameInput.value.trim()) appNameInput.value = pkg.title;
+              featuresInput.value = pkg.description;
+              amountInput.value = String(pkg.price);
+              packagesGrid.querySelectorAll(".pkg-card").forEach((b) =>
+                b.classList.toggle("selected", b.dataset.pkgId === pkg.id)
+              );
+              showToast(`"${pkg.title}" প্যাকেজ সিলেক্ট হয়েছে`);
+            });
+          });
+        }
+      );
+
+      // 4. Customer's own orders
+      const unsubOrders = onSnapshot(
+        query(collection(db, "orders"), where("userId", "==", user.uid)),
+        (snap) => {
+          myOrders = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => {
+              const ta = a.createdAt?.toMillis?.() ?? Number.MAX_SAFE_INTEGER;
+              const tb = b.createdAt?.toMillis?.() ?? Number.MAX_SAFE_INTEGER;
+              return tb - ta;
+            });
+          renderOrders();
+        },
+        (err) => {
+          showToast("অর্ডার লোড ত্রুটি: " + (err.message || "Permission error"));
+        }
+      );
+
+      activeUnsubs.push(unsubSite, unsubBkash, unsubServices, unsubOrders);
+    }
+
+    copyBkashBtn.addEventListener("click", async () => {
+      if (!currentBkashNumber) {
+        showToast("কপি করার মতো নম্বর পাওয়া যায়নি");
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(currentBkashNumber);
+        showToast("বিকাশ নম্বর কপি হয়েছে: " + currentBkashNumber);
+      } catch (_) {
+        showToast("নম্বর: " + currentBkashNumber);
+      }
+    });
+
+    orderForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      if (!ordersOpen) {
+        showToast("নতুন অর্ডার নেওয়া এখন বন্ধ আছে");
+        return;
+      }
+
+      const appName = appNameInput.value.trim();
+      const features = featuresInput.value.trim();
+      const amount = Math.round(Number(amountInput.value));
+      const trxId = trxIdInput.value.trim();
+
+      if (!appName) { showToast("অ্যাপ বা ওয়েবসাইটের নাম লিখুন"); return; }
+      if (!features) { showToast("ফিচারের বিবরণ লিখুন"); return; }
+      if (!Number.isInteger(amount) || amount < 1 || amount > 10000000) {
+        showToast("সঠিক টাকার পরিমাণ লিখুন");
+        return;
+      }
+      if (trxId.length < 4 || trxId.length > 60) {
+        showToast("সঠিক বিকাশ TrxID দিন (কমপক্ষে ৪ অক্ষর)");
+        return;
+      }
+
+      submitOrderBtn.disabled = true;
+      submitOrderBtn.textContent = "সাবমিট হচ্ছে...";
+
+      try {
+        const payload = {
+          userId: currentUser.uid,
+          customerEmail: (currentUser.email || "customer@gmail.com").slice(0, 120),
+          projectType: selectedProjectType,
+          appName,
+          features,
+          amount,
+          trxId,
+          status: "PENDING",
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        };
+        const displayName = (currentUser.displayName || "").trim();
+        if (displayName) {
+          payload.customerName = displayName.slice(0, 80);
+        }
+
+        await addDoc(collection(db, "orders"), payload);
+        orderForm.reset();
+        selectedPackageId = null;
+        setProjectType("ANDROID_APP");
+        showToast("অর্ডার সফলভাবে পাঠানো হয়েছে!");
+        switchTab("orders");
+      } catch (err) {
+        showToast("অর্ডার পাঠানো যায়নি: " + (err.message || "ত্রুটি"));
+      } finally {
+        submitOrderBtn.disabled = !ordersOpen;
+        submitOrderBtn.textContent = "অর্ডার সাবমিট করুন";
+      }
+    });
+
+    googleLoginBtn.addEventListener("click", async () => {
+      authError.textContent = "";
+      googleLoginBtn.disabled = true;
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err.code === "auth/popup-blocked" || err.code === "auth/cancelled-popup-request") {
+          authError.textContent = "পপ-আপ ব্লক হয়েছে। নিচের 'Redirect দিয়ে লগইন করুন' বাটনে চাপ দিন।";
+        } else if (err.code === "auth/unauthorized-domain") {
+          authError.textContent = "এই ডোমেইনটি Firebase Authentication > Authorized domains-এ যোগ করা নেই।";
+        } else {
+          authError.textContent = err.message || "Google লগইন ব্যর্থ হয়েছে।";
+        }
+      } finally {
+        googleLoginBtn.disabled = false;
+      }
+    });
+
+    googleRedirectBtn.addEventListener("click", async () => {
+      authError.textContent = "";
+      try {
+        await signInWithRedirect(auth, provider);
+      } catch (err) {
+        authError.textContent = err.message || "Redirect লগইন শুরু করা যায়নি।";
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      clearListeners();
+      await signOut(auth);
+      showToast("লগআউট সম্পন্ন হয়েছে");
+    });
+
+    getRedirectResult(auth).catch((err) => {
+      if (err) authError.textContent = err.message || "";
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        userEmail.textContent = user.email || user.displayName || "Customer";
+        userChip.classList.remove("hidden");
+        authSection.classList.add("hidden");
+        portalSection.classList.remove("hidden");
+        startListeners(user);
+      } else {
+        clearListeners();
+        myOrders = [];
+        renderOrders();
+        userChip.classList.add("hidden");
+        portalSection.classList.add("hidden");
+        authSection.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
